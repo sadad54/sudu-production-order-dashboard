@@ -10,3 +10,8 @@ export const QUANTITY_MAX = 1_000_000;
 
 export const DEFAULT_PAGE_SIZE = 10;
 export const MAX_PAGE_SIZE = 100;
+
+export const SEARCH_MAX_LENGTH = 100;
+
+export const USERNAME_MAX_LENGTH = 50;
+export const PASSWORD_MAX_LENGTH = 200;
