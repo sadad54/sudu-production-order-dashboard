@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "sourceMap": true,
+    "types": ["node"],
+    // Production builds resolve @sudu/shared through node_modules to its compiled dist/ output.
+    "paths": {}
+  },
+  "include": ["src"]
+}
