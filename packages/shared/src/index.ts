@@ -1,2 +1,5 @@
-// Public entry point of @sudu/shared. Temporary smoke export: replaced by real exports in Task 2.
-export const SHARED_PACKAGE_NAME = '@sudu/shared';
+// Public entry point of @sudu/shared: everything both apps rely on is exported from here.
+export * from './orders/order-status';
+export * from './orders/order-number';
+export * from './orders/limits';
+export * from './dates/iso-date';
