@@ -8,3 +8,4 @@ export * from './auth/auth.schemas';
 export * from './dates/iso-date';
 export * from './validation/messages';
 export * from './api/api-types';
+export * from './priority/priority';
