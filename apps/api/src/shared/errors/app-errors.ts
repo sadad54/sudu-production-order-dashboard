@@ -46,3 +46,17 @@ export class InvalidStatusTransitionError extends AppError {
     super(409, 'INVALID_STATUS_TRANSITION', `Cannot change status from ${from} to ${to}`);
   }
 }
+
+/**
+ * Someone else changed the order between our read and our write. Same 409 code as an invalid
+ * transition (the request no longer fits the order's state), with a message that says why.
+ */
+export class StatusChangedConcurrentlyError extends AppError {
+  constructor(currentStatus: OrderStatus) {
+    super(
+      409,
+      'INVALID_STATUS_TRANSITION',
+      `This order was changed by someone else and is now ${currentStatus}. Refresh and try again.`,
+    );
+  }
+}

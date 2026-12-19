@@ -1,4 +1,5 @@
 import {
+  INITIAL_ORDER_STATUS,
   ORDER_STATUSES,
   STATUS_TRANSITIONS,
   allowedTransitions,
@@ -9,6 +10,10 @@ import {
 describe('ORDER_STATUSES', () => {
   it('lists exactly the three supported statuses in workflow order', () => {
     expect(ORDER_STATUSES).toEqual(['Pending', 'In Progress', 'Completed']);
+  });
+
+  it('starts every new order as Pending', () => {
+    expect(INITIAL_ORDER_STATUS).toBe('Pending');
   });
 
   it('has a transition entry for every status', () => {

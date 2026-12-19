@@ -9,6 +9,9 @@ export const ORDER_STATUSES = ['Pending', 'In Progress', 'Completed'] as const;
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+/** Every order starts here; the server sets it, never the client. */
+export const INITIAL_ORDER_STATUS: OrderStatus = 'Pending';
+
 export const STATUS_TRANSITIONS: Readonly<Record<OrderStatus, readonly OrderStatus[]>> = {
   Pending: ['In Progress'],
   'In Progress': ['Pending', 'Completed'],
