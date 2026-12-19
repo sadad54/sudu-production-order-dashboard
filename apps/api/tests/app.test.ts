@@ -1,8 +1,12 @@
 import request from 'supertest';
-import { createApp } from '../src/app';
-import { loadConfig } from '../src/shared/config';
+import type { Express } from 'express';
+import { createTestApp } from './helpers/test-app';
 
-const app = createApp({ config: loadConfig({ NODE_ENV: 'test' }) });
+let app: Express;
+
+beforeAll(async () => {
+  ({ app } = await createTestApp());
+});
 
 describe('createApp', () => {
   it('answers the health check', async () => {

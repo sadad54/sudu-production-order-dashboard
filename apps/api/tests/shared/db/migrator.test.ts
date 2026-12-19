@@ -9,9 +9,12 @@ import { createTestDatabase } from '../../helpers/test-db';
 describe('runMigrations', () => {
   it('applies pending migrations once and is idempotent', () => {
     const db = openDatabase(':memory:');
-    expect(runMigrations(db, MIGRATIONS)).toEqual(['001_init']);
+    expect(runMigrations(db, MIGRATIONS)).toEqual(['001_init', '002_users']);
     expect(runMigrations(db, MIGRATIONS)).toEqual([]);
-    expect(db.prepare('SELECT id FROM schema_migrations').pluck().all()).toEqual(['001_init']);
+    expect(db.prepare('SELECT id FROM schema_migrations').pluck().all()).toEqual([
+      '001_init',
+      '002_users',
+    ]);
     db.close();
   });
 
