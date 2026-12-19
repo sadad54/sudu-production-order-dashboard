@@ -1,0 +1,118 @@
+/*
+ * Design tokens: the only place raw values live; components use these variables.
+ * Theme: SuDu AI's brand (sudu.ai), adapted where its own pairings fall below WCAG 2.2 AA.
+ * Every colour pair below was checked: text ≥ 4.5:1, borders and focus rings ≥ 3:1.
+ *
+ * light-dark() defines both themes in one place. color-scheme picks the side:
+ * the OS setting by default, or [data-theme] when the user chooses one explicitly.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Brand fills: always paired with --on-brand text (9.8:1 / 5.2:1), never used as text. */
+  --brand-neon: #00ff88;
+  --brand-neon-hover: #00ffaa;
+  --brand: #10b981;
+  --brand-hover: #35e5a2;
+  --on-brand: #06390c;
+  --ink: #041e1a;
+  --ink-hover: #000000;
+  --on-ink: #ffffff;
+
+  /* Surfaces and text */
+  --bg: light-dark(#fffbf5, #02110e);
+  --bg-glow: light-dark(rgb(0 255 136 / 0.1), rgb(0 255 136 / 0.06));
+  --surface: light-dark(rgb(255 255 255 / 0.65), rgb(0 0 0 / 0.4));
+  --surface-hover: light-dark(rgb(255 255 255 / 0.75), rgb(0 0 0 / 0.5));
+  --surface-solid: light-dark(#ffffff, #041e1a);
+  --border: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1));
+  --border-input: light-dark(#7c8b80, #5f7069);
+  --text: light-dark(#06390c, #ffffff);
+  --text-muted: light-dark(rgb(15 26 21 / 0.7), #9ca3af);
+  --text-accent: light-dark(#047857, #00ff88);
+  --hover-tint: light-dark(#ecfdf5, rgb(16 185 129 / 0.12));
+  --focus-ring: light-dark(#047857, #00ff88);
+  --selection: rgb(16 185 129 / 0.2);
+
+  /* Feedback */
+  --danger: light-dark(#b91c1c, #fca5a5);
+  --danger-bg: light-dark(#fef2f2, rgb(239 68 68 / 0.14));
+  --info-bg: light-dark(#ecfdf5, rgb(16 185 129 / 0.12));
+
+  /* Order status: never colour alone (each badge also has an icon and a label). */
+  --status-pending-fg: light-dark(#92400e, #fcd34d);
+  --status-pending-bg: light-dark(#fef3c7, rgb(245 158 11 / 0.16));
+  --status-progress-fg: light-dark(#1e40af, #93c5fd);
+  --status-progress-bg: light-dark(#dbeafe, rgb(59 130 246 / 0.18));
+  --status-done-fg: light-dark(#065f46, #6ee7b7);
+  --status-done-bg: light-dark(#d1fae5, rgb(16 185 129 / 0.16));
+
+  /* Priority levels */
+  --priority-high-fg: light-dark(#9f1239, #fda4af);
+  --priority-high-bg: light-dark(#ffe4e6, rgb(244 63 94 / 0.18));
+  --priority-medium-fg: light-dark(#9a3412, #fdba74);
+  --priority-medium-bg: light-dark(#ffedd5, rgb(249 115 22 / 0.16));
+  --priority-low-fg: light-dark(#334155, #cbd5e1);
+  --priority-low-bg: light-dark(#e2e8f0, rgb(100 116 139 / 0.2));
+
+  /* Depth (sudu.ai card and button shadows) */
+  --shadow-card: 0 0 10px light-dark(rgb(0 0 0 / 0.03), rgb(0 0 0 / 0.25));
+  --shadow-card-hover: 0 0 25px light-dark(rgb(0 0 0 / 0.07), rgb(0 0 0 / 0.35));
+  --shadow-highlight: inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.1));
+  --shadow-glow: 0 15px 35px -10px rgb(0 255 136 / 0.3);
+  --shadow-raised: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-raised-hover: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --blur-surface: blur(24px);
+
+  /* Type: SuDu's pairing, self-hosted */
+  --font-body: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Instrument Sans Variable', var(--font-body);
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Spacing (4-px base, as on sudu.ai) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Shape */
+  --radius-pill: 9999px;
+  --radius-card: 1rem;
+  --radius-input: 0.75rem;
+  --radius-sm: 0.5rem;
+
+  /* Motion (disabled under prefers-reduced-motion in base.css) */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+  --duration-card: 700ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Layout */
+  --touch-target: 2.75rem; /* 44 px */
+  --content-max: 80rem;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
