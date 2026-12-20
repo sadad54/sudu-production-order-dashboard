@@ -2,6 +2,7 @@ import '@fontsource-variable/figtree';
 import '@fontsource-variable/instrument-sans';
 import './styles/tokens.css';
 import './styles/base.css';
+import './styles/dialog.css';
 import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 import { setUnauthorizedHandler } from './api/client';

@@ -92,6 +92,8 @@ withDefaults(
 
 .btn--ink {
   background: var(--ink);
+  /* A faint edge keeps the button visible on the near-black dark theme background. */
+  border-color: color-mix(in srgb, var(--on-ink) 18%, transparent);
   color: var(--on-ink);
   box-shadow: var(--shadow-raised);
 }

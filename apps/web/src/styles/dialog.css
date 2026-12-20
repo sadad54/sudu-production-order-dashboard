@@ -1,0 +1,79 @@
+/*
+ * Shared look for the native <dialog> modals (create order, confirm). Native <dialog> with
+ * showModal() gives the focus trap, Esc to close and an inert background for free.
+ */
+.app-dialog {
+  width: min(32rem, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100dvh - 2 * var(--space-4));
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface-solid);
+  box-shadow: var(--shadow-card-hover);
+  color: var(--text);
+  overflow: auto;
+  /* A dialog can be opened from inside a table cell: don't inherit the cell's text styles. */
+  font-size: var(--text-base);
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  white-space: normal;
+}
+.app-dialog::backdrop {
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+  backdrop-filter: blur(4px);
+}
+.app-dialog__body {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6);
+}
+.app-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.app-dialog__title {
+  font-size: var(--text-xl);
+}
+.app-dialog__subtitle {
+  margin-block-start: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.app-dialog__close {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin: calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.app-dialog__close:hover {
+  background: var(--hover-tint);
+  color: var(--text);
+}
+.app-dialog__actions {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-dialog[open] {
+    animation: dialog-in var(--duration-card) var(--ease-out);
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}

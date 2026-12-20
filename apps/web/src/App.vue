@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ToastRegion from './components/common/ToastRegion.vue';
 import AppHeader from './components/layout/AppHeader.vue';
 import { useAuthStore } from './stores/auth.store';
 
@@ -12,6 +13,7 @@ const auth = useAuthStore();
   <main id="main-content" tabindex="-1">
     <RouterView />
   </main>
+  <ToastRegion />
 </template>
 
 <style scoped>
