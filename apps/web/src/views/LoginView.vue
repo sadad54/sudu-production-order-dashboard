@@ -4,13 +4,19 @@ import { nextTick, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { loginBodySchema } from '@sudu/shared';
 import { ApiError } from '../api/http';
+import DemoAccounts from '../components/auth/DemoAccounts.vue';
 import AppAlert from '../components/common/AppAlert.vue';
 import AppButton from '../components/common/AppButton.vue';
 import FormField from '../components/common/FormField.vue';
 import BrandWordmark from '../components/layout/BrandWordmark.vue';
+import { demoAccounts as configuredDemoAccounts, type DemoAccount } from '../config/demo-accounts';
 import { safeRedirect } from '../router';
 import { useAuthStore } from '../stores/auth.store';
 import { toFieldErrorMap, type FieldErrorMap } from '../utils/field-errors';
+
+const props = withDefaults(defineProps<{ demoAccounts?: readonly DemoAccount[] }>(), {
+  demoAccounts: () => configuredDemoAccounts,
+});
 
 const auth = useAuthStore();
 const router = useRouter();
@@ -54,6 +60,12 @@ async function submit(): Promise<void> {
   } finally {
     pending.value = false;
   }
+}
+/** Fills the visible form first, so reviewers can see exactly which account was used. */
+async function useDemoAccount(account: DemoAccount): Promise<void> {
+  form.username = account.username;
+  form.password = account.password;
+  await submit();
 }
 </script>
 
@@ -113,6 +125,13 @@ async function submit(): Promise<void> {
           Sign in
         </AppButton>
       </form>
+
+      <DemoAccounts
+        v-if="props.demoAccounts.length > 0"
+        :accounts="props.demoAccounts"
+        :disabled="pending"
+        @use="useDemoAccount"
+      />
     </section>
   </div>
 </template>

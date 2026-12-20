@@ -6,6 +6,7 @@ import { authApi } from '../../src/api/client';
 import { ApiError } from '../../src/api/http';
 import { createAppRouter } from '../../src/router';
 import { useAuthStore } from '../../src/stores/auth.store';
+import type { DemoAccount } from '../../src/config/demo-accounts';
 import LoginView from '../../src/views/LoginView.vue';
 import { expectNoAxeViolations } from '../helpers/axe';
 
@@ -17,12 +18,33 @@ vi.mock('../../src/api/client', () => ({
 
 let wrapper: ReturnType<typeof mount>;
 
-async function mountLogin() {
+const DEMO_ACCOUNTS: DemoAccount[] = [
+  {
+    role: 'manager',
+    label: 'Manager',
+    access: 'Full access',
+    username: 'manager',
+    password: 'Manager#2026',
+  },
+  {
+    role: 'viewer',
+    label: 'Viewer',
+    access: 'Read-only',
+    username: 'viewer',
+    password: 'Viewer#2026',
+  },
+];
+
+async function mountLogin(demoAccounts: DemoAccount[] = []) {
   const pinia = createPinia();
   setActivePinia(pinia);
   const router = createAppRouter(createMemoryHistory());
   await router.push('/login');
-  wrapper = mount(LoginView, { global: { plugins: [pinia, router] }, attachTo: document.body });
+  wrapper = mount(LoginView, {
+    props: { demoAccounts },
+    global: { plugins: [pinia, router] },
+    attachTo: document.body,
+  });
   return { router };
 }
 
@@ -110,5 +132,39 @@ describe('LoginView', () => {
     await fillAndSubmit('', 'x');
     await flushPromises();
     await expectNoAxeViolations(wrapper.element);
+  });
+
+  describe('demo accounts', () => {
+    it('signs in with a demo account in one click', async () => {
+      vi.mocked(authApi.login).mockResolvedValue({
+        token: 't',
+        expiresIn: 3600,
+        user: { id: 2, username: 'viewer', role: 'viewer' },
+      });
+      const { router } = await mountLogin(DEMO_ACCOUNTS);
+
+      await wrapper.get('button[aria-label="Sign in as Viewer"]').trigger('click');
+      await flushPromises();
+
+      expect(authApi.login).toHaveBeenCalledWith({ username: 'viewer', password: 'Viewer#2026' });
+      expect(router.currentRoute.value.path).toBe('/');
+    });
+
+    it('fills the form with the chosen account, so the credentials stay visible', async () => {
+      vi.mocked(authApi.login).mockReturnValue(new Promise(() => {}));
+      await mountLogin(DEMO_ACCOUNTS);
+
+      await wrapper.get('button[aria-label="Sign in as Manager"]').trigger('click');
+
+      expect((wrapper.get('#login-username').element as HTMLInputElement).value).toBe('manager');
+      expect((wrapper.get('#login-password').element as HTMLInputElement).value).toBe(
+        'Manager#2026',
+      );
+    });
+
+    it('shows no demo panel when no accounts are configured', async () => {
+      await mountLogin([]);
+      expect(wrapper.find('[data-test="demo-accounts"]').exists()).toBe(false);
+    });
   });
 });
