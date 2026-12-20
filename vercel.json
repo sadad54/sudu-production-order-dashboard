@@ -5,7 +5,7 @@
   "outputDirectory": "apps/web/dist",
   "framework": null,
   "rewrites": [
-    { "source": "/api/:path*", "destination": "__API_ORIGIN__/api/:path*" },
+    { "source": "/api/:path*", "destination": "https://sudu-api-ob7q.onrender.com/api/:path*" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [

@@ -1,0 +1,11 @@
+# Never upload local secrets, data or build output to Vercel.
+node_modules
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+**/data
+**/*.db
+**/*.db-*
