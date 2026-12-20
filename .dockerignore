@@ -1,0 +1,15 @@
+# Keep the build context small and never ship local secrets or data into the image.
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+**/data
+**/*.db
+**/*.db-*
+.git
+.vercel
+.railway
+**/tests
+**/*.tsbuildinfo

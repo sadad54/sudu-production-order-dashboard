@@ -1,0 +1,35 @@
+# Render Blueprint for the API (Render dashboard → New → Blueprint → this repo).
+# The web app is deployed separately on Vercel (vercel.json) and proxies /api here.
+#
+# Free plan trade-off, accepted for the demo: the instance sleeps when idle and has no persistent
+# disk, so each cold start re-creates the SQLite file and re-seeds the 40 demo orders
+# (the container runs `seed --if-empty` before starting). On a paid plan, add a disk and point
+# DATABASE_PATH at it: the same image then keeps its data across restarts.
+services:
+  - type: web
+    name: sudu-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /app/data/sudu.db
+      - key: JWT_SECRET
+        generateValue: true # random, stored by Render, never in the repo
+      - key: JWT_EXPIRES_IN_SECONDS
+        value: '28800'
+      - key: CORS_ORIGINS
+        sync: false # the Vercel URL, e.g. https://<project>.vercel.app
+      - key: SEED_MANAGER_USERNAME
+        sync: false
+      - key: SEED_MANAGER_PASSWORD
+        sync: false
+      - key: SEED_VIEWER_USERNAME
+        sync: false
+      - key: SEED_VIEWER_PASSWORD
+        sync: false

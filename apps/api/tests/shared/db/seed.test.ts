@@ -73,6 +73,47 @@ describe('seedDatabase', () => {
     expect(await hasher.verify('Manager#2026', manager?.passwordHash ?? '')).toBe(true);
   });
 
+  describe('with onlyIfEmpty (used on every production boot)', () => {
+    it('loads the demo orders into an empty database', async () => {
+      const db = createTestDatabase();
+
+      expect(await seedDatabase(db, { clock, hasher, users: USERS, onlyIfEmpty: true })).toEqual({
+        orders: 40,
+        users: 2,
+      });
+      expect(count(db, 'orders')).toBe(40);
+    });
+
+    it('keeps existing orders untouched, so a restart never wipes real data', async () => {
+      const db = createTestDatabase();
+      await seedDatabase(db, { clock, hasher, users: USERS });
+      await new SqliteOrderRepository(db).create({
+        productName: 'Created after deploy',
+        quantity: 5,
+        status: 'Pending',
+        dueDate: TODAY,
+        now: clock.now().toISOString(),
+      });
+
+      expect(await seedDatabase(db, { clock, hasher, users: USERS, onlyIfEmpty: true })).toEqual({
+        orders: 0,
+        users: 2,
+      });
+      expect(count(db, 'orders')).toBe(41);
+    });
+
+    it('still updates the demo users, so a rotated password takes effect on restart', async () => {
+      const db = createTestDatabase();
+      await seedDatabase(db, { clock, hasher, users: USERS });
+      const rotated: SeedUser[] = [{ ...USERS[0]!, password: 'Rotated#2027' }, USERS[1]!];
+
+      await seedDatabase(db, { clock, hasher, users: rotated, onlyIfEmpty: true });
+
+      const manager = await new SqliteUserRepository(db).findByUsername('manager');
+      expect(await hasher.verify('Rotated#2027', manager?.passwordHash ?? '')).toBe(true);
+    });
+  });
+
   it('changes nothing if any part fails', async () => {
     const db = createTestDatabase();
     await seedDatabase(db, { clock, hasher, users: USERS });

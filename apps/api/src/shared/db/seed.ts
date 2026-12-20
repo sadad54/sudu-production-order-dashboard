@@ -17,6 +17,8 @@ export interface SeedDependencies {
   clock: Clock;
   hasher: PasswordHasher;
   users: readonly SeedUser[];
+  /** Leave orders alone when any exist (safe on every boot); users are still upserted. */
+  onlyIfEmpty?: boolean;
 }
 
 const MINUTE_MS = 60_000;
@@ -24,11 +26,12 @@ const MINUTE_MS = 60_000;
 /**
  * Replaces all orders with the demo set and creates (or resets) the demo users. Running it twice
  * gives the same result, and if anything fails the database is left exactly as it was.
+ * With `onlyIfEmpty`, existing orders are kept and only an empty table gets the demo set.
  * Inserts go through the real repositories, so seeded rows are stored exactly like real ones.
  */
 export async function seedDatabase(
   db: Database.Database,
-  { clock, hasher, users }: SeedDependencies,
+  { clock, hasher, users, onlyIfEmpty = false }: SeedDependencies,
 ): Promise<{ orders: number; users: number }> {
   // bcrypt is deliberately slow, so hash before the transaction starts and keep the lock short.
   const hashedUsers = await Promise.all(
@@ -48,18 +51,23 @@ export async function seedDatabase(
    * safe because better-sqlite3 runs each statement synchronously on this one connection, and
    * the seed script is its only user.
    */
+  let ordersInserted = 0;
   db.exec('BEGIN IMMEDIATE');
   try {
-    db.exec(`DELETE FROM orders; DELETE FROM sqlite_sequence WHERE name = 'orders';`);
-    for (const [index, order] of SEED_ORDERS.entries()) {
-      await orderRepo.create({
-        productName: order.productName,
-        quantity: order.quantity,
-        status: order.status,
-        dueDate: addDays(today, order.dueInDays),
-        // One minute apart, oldest first, so "newest first" sorting has a meaningful order.
-        now: new Date(now - (SEED_ORDERS.length - index) * MINUTE_MS).toISOString(),
-      });
+    const hasOrders = db.prepare('SELECT 1 FROM orders LIMIT 1').get() !== undefined;
+    if (!(onlyIfEmpty && hasOrders)) {
+      db.exec(`DELETE FROM orders; DELETE FROM sqlite_sequence WHERE name = 'orders';`);
+      for (const [index, order] of SEED_ORDERS.entries()) {
+        await orderRepo.create({
+          productName: order.productName,
+          quantity: order.quantity,
+          status: order.status,
+          dueDate: addDays(today, order.dueInDays),
+          // One minute apart, oldest first, so "newest first" sorting has a meaningful order.
+          now: new Date(now - (SEED_ORDERS.length - index) * MINUTE_MS).toISOString(),
+        });
+      }
+      ordersInserted = SEED_ORDERS.length;
     }
     for (const user of hashedUsers) await userRepo.upsert(user);
     db.exec('COMMIT');
@@ -68,7 +76,7 @@ export async function seedDatabase(
     throw error;
   }
 
-  return { orders: SEED_ORDERS.length, users: hashedUsers.length };
+  return { orders: ordersInserted, users: hashedUsers.length };
 }
 
 /*
