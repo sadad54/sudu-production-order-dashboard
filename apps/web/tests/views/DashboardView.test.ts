@@ -89,6 +89,33 @@ describe('DashboardView', () => {
     expect(vi.mocked(ordersApi.list).mock.calls.length).toBe(callsBefore + 1);
   });
 
+  it('after a status change, focus moves to the order’s next action instead of being lost', async () => {
+    await mountDashboard(MANAGER);
+    vi.mocked(ordersApi.updateStatus).mockResolvedValue(
+      makeOrder({ id: 1, status: 'In Progress' }),
+    );
+    vi.mocked(ordersApi.list).mockResolvedValue(
+      listResponse([makeOrder({ id: 1, status: 'In Progress' }), ORDERS[1]!]),
+    );
+
+    await wrapper.get('button[aria-label="Start PO-00001"]').trigger('click');
+    await flushPromises();
+
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Complete PO-00001');
+  });
+
+  it('changing page brings the top of the list back into view', async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    vi.mocked(ordersApi.list).mockResolvedValue(listResponse(ORDERS, { total: 25, totalPages: 3 }));
+    await mountDashboard(MANAGER);
+
+    await wrapper.get('button[aria-label="Page 2"]').trigger('click');
+    await flushPromises();
+
+    expect(scrollIntoView).toHaveBeenCalled();
+  });
+
   it('a successful status change is confirmed politely', async () => {
     await mountDashboard(MANAGER);
     vi.mocked(ordersApi.updateStatus).mockResolvedValue(

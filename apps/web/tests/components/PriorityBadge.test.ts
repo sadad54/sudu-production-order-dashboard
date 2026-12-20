@@ -18,7 +18,9 @@ describe('PriorityBadge', () => {
     expect(button.text()).toContain('High');
     expect(button.text()).toContain('86');
     expect(button.attributes('aria-expanded')).toBe('false');
-    expect(button.attributes('aria-label')).toBe('Priority High, score 86. Why this priority?');
+    // WCAG 2.5.3 Label in Name: the visible words (High 86) appear, in order, in the accessible name.
+    expect(button.attributes('aria-label')).toBeUndefined();
+    expect(button.text().replace(/\s+/g, ' ').trim()).toBe('Priority High 86. Why this priority?');
   });
 
   it('opening it explains the score from its urgency and size points', async () => {

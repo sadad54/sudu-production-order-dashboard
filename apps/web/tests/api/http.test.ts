@@ -97,10 +97,22 @@ describe('createHttpClient', () => {
     });
   });
 
-  it('copes with an error response that is not JSON (e.g. a proxy page)', async () => {
-    fetchMock.mockResolvedValue(new Response('<html>Bad Gateway</html>', { status: 502 }));
+  it.each([502, 503, 504])(
+    'treats a %i page from a proxy as an unreachable server, not a vague failure',
+    async (status) => {
+      fetchMock.mockResolvedValue(new Response('<html>Bad Gateway</html>', { status }));
+      await expect(client().get('/api/orders')).rejects.toMatchObject({
+        status,
+        code: 'NETWORK_ERROR',
+        message: expect.stringContaining("Can't reach the server"),
+      });
+    },
+  );
+
+  it('copes with any other error response that is not JSON', async () => {
+    fetchMock.mockResolvedValue(new Response('<html>oops</html>', { status: 500 }));
     await expect(client().get('/api/orders')).rejects.toMatchObject({
-      status: 502,
+      status: 500,
       code: 'INTERNAL_ERROR',
     });
   });

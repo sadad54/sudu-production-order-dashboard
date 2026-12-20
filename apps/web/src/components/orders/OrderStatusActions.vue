@@ -43,7 +43,8 @@ function onConfirm() {
 </script>
 
 <template>
-  <div class="actions">
+  <!-- data-order-actions lets the page put focus back here after the list reloads. -->
+  <div class="actions" :data-order-actions="order.id" tabindex="-1">
     <AppButton
       v-for="action in actions"
       :key="action.target"

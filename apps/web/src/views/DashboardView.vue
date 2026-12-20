@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { Plus } from 'lucide-vue-next';
 import type { OrderDto, OrderStatus } from '@sudu/shared';
@@ -28,6 +28,7 @@ const toasts = useToasts();
 useOrderQueryUrl(store, useRouter());
 
 const createDialog = ref<InstanceType<typeof OrderCreateDialog> | null>(null);
+const panel = ref<HTMLElement | null>(null);
 const canEdit = computed(() => auth.isManager);
 
 // The server's "today" (UTC), refreshed with every load so a tab left open past midnight catches up.
@@ -45,6 +46,22 @@ const STATUS_CHANGE_FAILURES: Partial<Record<number, string>> = {
 /** A 401 is handled once, centrally: the user is sent to sign in with an explanation. */
 const SESSION_EXPIRED_STATUS = 401;
 
+/**
+ * The button just pressed disappears when the status changes, which would drop keyboard focus to the
+ * top of the page. Put it on the same order's next action instead (or the list, if the order left it).
+ */
+async function restoreFocus(orderId: number) {
+  await nextTick();
+  const actions = document.querySelector<HTMLElement>(`[data-order-actions="${orderId}"]`);
+  (actions?.querySelector<HTMLElement>('button') ?? actions ?? panel.value)?.focus();
+}
+
+async function changePage(page: number) {
+  await store.setQuery({ page });
+  const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  panel.value?.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+}
+
 async function changeStatus(order: OrderDto, next: OrderStatus) {
   try {
     await store.updateStatus(order.id, next);
@@ -55,6 +72,8 @@ async function changeStatus(order: OrderDto, next: OrderStatus) {
       (caught instanceof ApiError && STATUS_CHANGE_FAILURES[caught.status]) ||
       (caught instanceof ApiError ? caught.message : 'Something went wrong. Please try again.');
     toasts.error(message);
+  } finally {
+    await restoreFocus(order.id);
   }
 }
 
@@ -92,7 +111,7 @@ function clearFilters() {
       @select="(status) => store.setQuery({ status })"
     />
 
-    <section class="dashboard__panel" aria-labelledby="orders-heading">
+    <section ref="panel" class="dashboard__panel" aria-labelledby="orders-heading" tabindex="-1">
       <h2 id="orders-heading" class="visually-hidden">Orders</h2>
       <OrderToolbar
         :search="store.query.search"
@@ -134,7 +153,7 @@ function clearFilters() {
         <PaginationControls
           v-if="store.meta && store.meta.total > 0"
           :meta="store.meta"
-          @page="(page) => store.setQuery({ page })"
+          @page="changePage"
           @page-size="(pageSize) => store.setQuery({ pageSize })"
         />
       </template>
@@ -176,6 +195,7 @@ function clearFilters() {
   color: var(--text-muted);
 }
 .dashboard__panel {
+  scroll-margin-top: var(--space-8);
   display: grid;
   gap: var(--space-4);
   padding: var(--space-4);

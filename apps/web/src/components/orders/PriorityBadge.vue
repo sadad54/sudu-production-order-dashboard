@@ -52,16 +52,20 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutsidePoint
       type="button"
       class="priority__badge"
       :class="`priority__badge--${PRIORITY_TONE[order.priority.level]}`"
-      :aria-label="`Priority ${order.priority.level}, score ${order.priority.score}. Why this priority?`"
       :aria-expanded="open"
       :aria-controls="open ? panelId : undefined"
       @click="open ? close({ returnFocus: false }) : show()"
     >
+      <!-- No aria-label: the name is the visible text plus hidden words, so "High 86" stays in it (WCAG 2.5.3). -->
+      <span class="visually-hidden">Priority </span>
       <span class="priority__level">{{ order.priority.level }}</span>
+      <!-- A non-breaking space keeps "High" and "86" separate words in the name; plain spaces collapse. -->
+      <span class="visually-hidden">&nbsp;</span>
       <span class="priority__meter" aria-hidden="true">
         <span :style="{ width: `${order.priority.score}%` }" />
       </span>
       <span class="priority__score tabular">{{ order.priority.score }}</span>
+      <span class="visually-hidden">. Why this priority?</span>
     </button>
     <PriorityExplanation
       v-if="open && breakdown"

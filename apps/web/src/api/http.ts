@@ -34,6 +34,8 @@ export interface HttpClientOptions {
 
 const NETWORK_MESSAGE = "Can't reach the server. Check your connection and try again.";
 const UNEXPECTED_MESSAGE = 'Something went wrong. Please try again.';
+/** What a proxy (Vite in development, the host's rewrite in production) answers when the API is down. */
+const GATEWAY_STATUSES = new Set([502, 503, 504]);
 
 function buildUrl(baseUrl: string, path: string, query: QueryParams = {}): string {
   const params = new URLSearchParams();
@@ -93,6 +95,9 @@ export function createHttpClient({
     if (isApiErrorBody(payload)) {
       const { code, message, details } = payload.error;
       throw new ApiError(response.status, code, message, details ?? []);
+    }
+    if (GATEWAY_STATUSES.has(response.status)) {
+      throw new ApiError(response.status, 'NETWORK_ERROR', NETWORK_MESSAGE);
     }
     throw new ApiError(response.status, 'INTERNAL_ERROR', UNEXPECTED_MESSAGE);
   }
