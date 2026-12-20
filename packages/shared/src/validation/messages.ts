@@ -17,8 +17,10 @@ const listOf = (values: readonly string[]): string => values.join(', ');
 export const VALIDATION_MESSAGES = {
   productNameRequired: 'Enter a product name',
   productNameTooLong: `Product name must be ${PRODUCT_NAME_MAX_LENGTH} characters or fewer`,
+  quantityRequired: 'Enter a quantity',
   quantityWholeNumber: 'Enter a whole number of at least 1',
   quantityTooLarge: `Quantity cannot be more than ${QUANTITY_MAX.toLocaleString('en-US')}`,
+  dueDateRequired: 'Enter a due date',
   dueDateInvalid: 'Enter a valid date (YYYY-MM-DD)',
   dueDateInPast: 'Due date cannot be in the past',
   statusInvalid: `Status must be one of: ${listOf(ORDER_STATUSES)}`,

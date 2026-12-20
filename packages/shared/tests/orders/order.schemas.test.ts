@@ -59,12 +59,18 @@ describe('createOrderBodySchema', () => {
     ['negative', -1],
     ['a fraction', 1.5],
     ['a numeric string', '10'],
-    ['missing', undefined],
     ['NaN', Number.NaN],
   ])('rejects a quantity that is %s', (_label, quantity) => {
     expect(firstIssue(createOrderBodySchema, { ...validOrder, quantity })).toEqual({
       field: 'quantity',
       message: VALIDATION_MESSAGES.quantityWholeNumber,
+    });
+  });
+
+  it('asks for a quantity when it is missing', () => {
+    expect(firstIssue(createOrderBodySchema, { ...validOrder, quantity: undefined })).toEqual({
+      field: 'quantity',
+      message: VALIDATION_MESSAGES.quantityRequired,
     });
   });
 
@@ -75,7 +81,7 @@ describe('createOrderBodySchema', () => {
     });
   });
 
-  it.each(['2027-02-30', '15/01/2027', '2027-01-15T00:00:00Z', '', undefined])(
+  it.each(['2027-02-30', '15/01/2027', '2027-01-15T00:00:00Z'])(
     'rejects due date %p',
     (dueDate) => {
       expect(firstIssue(createOrderBodySchema, { ...validOrder, dueDate })).toEqual({
@@ -84,6 +90,13 @@ describe('createOrderBodySchema', () => {
       });
     },
   );
+
+  it.each(['', undefined])('asks for a due date when it is %p', (dueDate) => {
+    const result = createOrderBodySchema.safeParse({ ...validOrder, dueDate });
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+      VALIDATION_MESSAGES.dueDateRequired,
+    ]);
+  });
 
   it('rejects unknown fields so a client cannot choose the initial status', () => {
     const result = createOrderBodySchema.safeParse({ ...validOrder, status: 'Completed' });

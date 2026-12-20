@@ -29,14 +29,20 @@ const productName = z
   .min(1, { error: MSG.productNameRequired })
   .max(PRODUCT_NAME_MAX_LENGTH, { error: MSG.productNameTooLong });
 
+/** A missing value gets 'enter a quantity'; a wrong one gets told what a valid one looks like. */
 const quantity = z
-  .number({ error: MSG.quantityWholeNumber })
+  .number({
+    error: (issue) => (issue.input === undefined ? MSG.quantityRequired : MSG.quantityWholeNumber),
+  })
   .int({ error: MSG.quantityWholeNumber })
   .min(QUANTITY_MIN, { error: MSG.quantityWholeNumber })
   .max(QUANTITY_MAX, { error: MSG.quantityTooLarge });
 
 const isoDate = z
-  .string({ error: MSG.dueDateInvalid })
+  .string({
+    error: (issue) => (issue.input === undefined ? MSG.dueDateRequired : MSG.dueDateInvalid),
+  })
+  .min(1, { error: MSG.dueDateRequired, abort: true })
   .refine(isValidIsoDate, { error: MSG.dueDateInvalid });
 
 const orderStatus = z.enum(ORDER_STATUSES, { error: MSG.statusInvalid });
