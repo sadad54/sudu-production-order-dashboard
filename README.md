@@ -445,7 +445,7 @@ flowchart LR
 
 I used AI as a fast implementer and a sparring partner, not as the decision-maker. I set it up deliberately as a **step-by-step, review-gated process**. My very first instruction was to work "in a thorough step by step process which is a back and forth in prompting, generating and manual review by me instead of just fully going autopilot".
 
-**Tools:** ChatGPT (`_[fill in model]_`) for a first rough build plan; **Claude Code** (Claude Opus 5.5, in VS Code) for requirements analysis, design and plan drafting, and code generation.
+**Tools:** ChatGPT  for a first rough build plan; **Claude Code** (Claude Opus 5.5, in VS Code) for requirements analysis, design and plan drafting, and code generation.
 
 **The workflow**
 
@@ -489,7 +489,7 @@ Some examples where checking the AI's work, rather than accepting it, made a rea
 
 ### Every AI interaction
 
-Each row summarises my request in technical terms, what the AI produced (files created or changed) and what I did with it. **The exact, unedited wording of every prompt** is in [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md) under the same number, together with a fuller record of each response; the complete session transcripts are kept as the source of truth. Full responses are not reproduced here to keep the README readable.
+
 
 | #   | Stage                  | My request (summarised)                                                                                                                                                                                                                                | Relevant output (files, briefly)                                                                                                                                                                            | How I used or changed it                                                                                                                                                                                                                                                                                                         |
 | --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
