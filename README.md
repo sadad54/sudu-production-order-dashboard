@@ -454,7 +454,7 @@ I used AI as a fast implementer and a sparring partner, not as the decision-make
 3. **Design, then plan.** The AI drafted a design document and an 18-task implementation plan; I reviewed and approved both, and added requirements to them (the UI/UX and accessibility standard, SuDu's brand theme).
 4. **Build in small, test-first steps.** For each task the AI wrote the failing tests first, then the code, then ran the full check suite (tests, type check, lint, build, format). It **stopped after every task** for my review. I made **every commit myself**; the AI was not allowed to commit.
 5. **Verify independently of the AI's own claims.** Tests were checked by deliberately breaking the code; the UI was checked in a real browser, with axe-core and Lighthouse; bugs found this way were fixed with a test first.
-6. **Final pass.** _[fill in: the edits you made yourself before pushing, e.g. renamed X, simplified Y, adjusted copy Z]_
+6. **Final pass.** Ran the dashboard myself and checked with the edge cases and stress tested with NULL and anomalies and checked the overall robustness of the dashboard.
 
 ### Decisions I made
 
