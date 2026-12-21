@@ -491,27 +491,315 @@ Some examples where checking the AI's work, rather than accepting it, made a rea
 
 Each row summarises my request in technical terms, what the AI produced (files created or changed) and what I did with it. **The exact, unedited wording of every prompt** is in [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md) under the same number, together with a fuller record of each response; the complete session transcripts are kept as the source of truth. Full responses are not reproduced here to keep the README readable.
 
-| #   | Stage                  | My request (summarised)                                                                                                                                                                                                                                | Relevant output (files, briefly)                                                                                                                                                                            | How I used or changed it                                                                                                                                                           |
-| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0   | Pre-planning (ChatGPT) | `_[fill in]_`                                                                                                                                                                                                                                          | A nine-stage build plan (`chatgpt_plan.md`)                                                                                                                                                                 | Used as a second opinion and compared against Claude's plan in #2. Kept the staged approach; dropped its client-side summary counts, which become wrong once the list is paginated |
-| 1   | Requirements           | Analyse the brief in depth before any design; work in a review-gated, step-by-step loop rather than autonomously                                                                                                                                       | Requirements matrix, 7 candidate gaps, open questions                                                                                                                                                       | Answered the questions myself (#2); rejected one gap as already answered by the brief                                                                                              |
-| 2   | Planning               | Fix the deadline, TypeScript across the stack, all optional extras with deployment last; SQLite behind a repository; critique the ChatGPT plan; verify every gap against the brief's wording and log it                                                | Verified gap register (`DECISIONS.md`), critique of the ChatGPT plan, draft build plan                                                                                                                      | Set scope and constraints; required evidence for each gap                                                                                                                          |
-| 3   | Decisions              | Accept the proposed rules for status, due dates and priority; add a read-only viewer role; **replace Vitest with Jest on the backend** to match the brief; keep docs and AI files out of commits until the final push; enforce modular, DRY/SOLID code | Backend test stack moved to Jest + Supertest; Kysely and jose dropped; architecture mapped to SOLID/DRY                                                                                                     | My pushback changed the test stack and the dependency list and set the quality bar                                                                                                 |
-| 4   | Design                 | Choose Vitest + Vue Test Utils for the frontend                                                                                                                                                                                                        | Full design document                                                                                                                                                                                        | Reviewed and approved                                                                                                                                                              |
-| 5   | Design                 | Add a production-grade UI/UX and accessibility standard (WCAG, ARIA, keyboard, HCI practice) to the design                                                                                                                                             | UI/UX standard section in the design doc                                                                                                                                                                    | Added this requirement; approved the design                                                                                                                                        |
-| 6   | Planning               | Produce the stage-by-stage implementation plan; the AI must not commit                                                                                                                                                                                 | 18-task, test-first plan with review stops and 5 named edge cases                                                                                                                                           | Approved; kept every commit to myself                                                                                                                                              |
-| 7   | Task 1                 | Implement the workspace scaffold                                                                                                                                                                                                                       | Root `package.json`, `tsconfig.base.json`, ESLint/Prettier, one package per workspace, smoke tests                                                                                                          | Reviewed, re-ran the checks, committed                                                                                                                                             |
-| 8   | Task 2                 | Implement the shared domain rules                                                                                                                                                                                                                      | `packages/shared/src/orders/{order-status,order-number,limits}.ts`, `dates/iso-date.ts` (57 tests)                                                                                                          | Reviewed; approved `po42` as a valid order-number search                                                                                                                           |
-| 9   | Task 3                 | Implement validation schemas and the API contract                                                                                                                                                                                                      | `order.schemas.ts`, `sorting.ts`, `auth/`, `validation/messages.ts`, `api/api-types.ts` (64 tests)                                                                                                          | Reviewed, committed                                                                                                                                                                |
-| 10  | Task 4                 | Implement the priority score                                                                                                                                                                                                                           | `packages/shared/src/priority/priority.ts` (41 tests); a misleading test caught and replaced                                                                                                                | Reviewed, committed                                                                                                                                                                |
-| 11  | Task 5                 | Implement the API foundation                                                                                                                                                                                                                           | `app.ts`, `shared/{config,clock}.ts`, `shared/errors/`, `shared/http/`                                                                                                                                      | Reviewed, committed                                                                                                                                                                |
-| 12  | Task 6                 | Implement persistence                                                                                                                                                                                                                                  | `shared/db/` (connection, migrator, migration 001), `modules/orders/{order.repository,sqlite-order.repository,priority-sql,order.mapper}.ts`; `IS` schema fix                                               | Reviewed, committed                                                                                                                                                                |
-| 13  | Task 7                 | Implement the order service                                                                                                                                                                                                                            | `modules/orders/order.service.ts` and an in-memory fake repository for tests                                                                                                                                | Reviewed, committed                                                                                                                                                                |
-| 14  | Tasks 8–10             | Implement auth, the order endpoints and the seed/server as one reviewable batch                                                                                                                                                                        | `modules/auth/**`, `order.{controller,routes}.ts`, `container.ts`, `server.ts`, `shared/db/{seed,seed-data}.ts`, migration 002; `.env` `#` bug fixed                                                        | Batched for one review; committed                                                                                                                                                  |
-| 15  | Theme                  | Apply SuDu AI's brand theme (palette, typography, hover states) from the live site                                                                                                                                                                     | Design-doc section with the extracted tokens and the brand pairings that fail contrast                                                                                                                      | Set the brand direction; approved the accessible pairings                                                                                                                          |
-| 16  | Task 11                | Swap to SuDu's fonts and implement the web foundation                                                                                                                                                                                                  | `apps/web/src/styles/`, `api/`, `stores/auth.store.ts`, `router/`, `views/LoginView.vue`, layout and common components                                                                                      | Approved the font change; reviewed, committed                                                                                                                                      |
-| 17  | Tasks 12–15            | Implement the dashboard as one reviewable batch                                                                                                                                                                                                        | `stores/orders.store.ts`, `composables/`, `components/orders/**`, `components/common/**`, `views/DashboardView.vue`                                                                                         | Reviewed, committed                                                                                                                                                                |
-| 18  | Tasks 16–18            | Run end-to-end verification and the final audit; deploy (web on Vercel, API on a separate host)                                                                                                                                                        | Fixes in `http.ts`, `PriorityBadge.vue`, `OrderStatusActions.vue`, `DashboardView.vue`, a favicon; `Dockerfile`, `.dockerignore`, `vercel.json`, seed `--if-empty` mode                                     | Chose the hosting split                                                                                                                                                            |
-| 19  | Deployment             | Deploy the API; polish the UI further                                                                                                                                                                                                                  | Railway refused (trial expired); `render.yaml` Blueprint for Render                                                                                                                                         | Chose Render's free tier over a paid plan or extra rework                                                                                                                          |
-| 20  | Documentation          | Draft the README from the project's records                                                                                                                                                                                                            | `README.md` first draft from `DECISIONS.md`, the design doc and the AI log, then shortened to file-level summaries                                                                                          | Checked everything finally so that it meets Sudu AI's requirements and committed.                                                                                                  |
-| 21  | UI polish              | Install the open-source UI/UX Pro Max skill, polish the UI against it, and list the demo logins on the sign-in screen for evaluators                                                                                                                   | Skill reviewed before install; UI audited against its checklist; `config/demo-accounts.ts`, `components/auth/DemoAccounts.vue`, `LoginView.vue` (10 new tests); Vercel variables set and live site verified | Kept the SuDu brand over the skill's generic palette; fixed the Render passwords myself                                                                                            |
+| #   | Stage                  | My request (summarised)                                                                                                                                                                                                                                | Relevant output (files, briefly)                                                                                                                                                                            | How I used or changed it                                                                                                                                                                                                                                                                                                         |
+| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | Pre-planning (ChatGPT) | Turn the brief into a staged, review-gated implementation plan with global instructions and copy-paste Claude Code prompts, within my chosen stack and architecture (exact prompt below this table)                                                    | A nine-stage build plan (`chatgpt_plan.md`)                                                                                                                                                                 | Used as a second opinion and compared against Claude's plan in #2. Kept the staged approach; dropped its client-side summary counts, which become wrong once the list is paginated. I later revised two of its starting choices myself: JavaScript to TypeScript, and Vitest to Jest on the backend because the brief names Jest |
+| 1   | Requirements           | Analyse the brief in depth before any design; work in a review-gated, step-by-step loop rather than autonomously                                                                                                                                       | Requirements matrix, 7 candidate gaps, open questions                                                                                                                                                       | Answered the questions myself (#2); rejected one gap as already answered by the brief                                                                                                                                                                                                                                            |
+| 2   | Planning               | Fix the deadline, TypeScript across the stack, all optional extras with deployment last; SQLite behind a repository; critique the ChatGPT plan; verify every gap against the brief's wording and log it                                                | Verified gap register (`DECISIONS.md`), critique of the ChatGPT plan, draft build plan                                                                                                                      | Set scope and constraints; required evidence for each gap                                                                                                                                                                                                                                                                        |
+| 3   | Decisions              | Accept the proposed rules for status, due dates and priority; add a read-only viewer role; **replace Vitest with Jest on the backend** to match the brief; keep docs and AI files out of commits until the final push; enforce modular, DRY/SOLID code | Backend test stack moved to Jest + Supertest; Kysely and jose dropped; architecture mapped to SOLID/DRY                                                                                                     | My pushback changed the test stack and the dependency list and set the quality bar                                                                                                                                                                                                                                               |
+| 4   | Design                 | Choose Vitest + Vue Test Utils for the frontend                                                                                                                                                                                                        | Full design document                                                                                                                                                                                        | Reviewed and approved                                                                                                                                                                                                                                                                                                            |
+| 5   | Design                 | Add a production-grade UI/UX and accessibility standard (WCAG, ARIA, keyboard, HCI practice) to the design                                                                                                                                             | UI/UX standard section in the design doc                                                                                                                                                                    | Added this requirement; approved the design                                                                                                                                                                                                                                                                                      |
+| 6   | Planning               | Produce the stage-by-stage implementation plan; the AI must not commit                                                                                                                                                                                 | 18-task, test-first plan with review stops and 5 named edge cases                                                                                                                                           | Approved; kept every commit to myself                                                                                                                                                                                                                                                                                            |
+| 7   | Task 1                 | Implement the workspace scaffold                                                                                                                                                                                                                       | Root `package.json`, `tsconfig.base.json`, ESLint/Prettier, one package per workspace, smoke tests                                                                                                          | Reviewed, re-ran the checks, committed                                                                                                                                                                                                                                                                                           |
+| 8   | Task 2                 | Implement the shared domain rules                                                                                                                                                                                                                      | `packages/shared/src/orders/{order-status,order-number,limits}.ts`, `dates/iso-date.ts` (57 tests)                                                                                                          | Reviewed; approved `po42` as a valid order-number search                                                                                                                                                                                                                                                                         |
+| 9   | Task 3                 | Implement validation schemas and the API contract                                                                                                                                                                                                      | `order.schemas.ts`, `sorting.ts`, `auth/`, `validation/messages.ts`, `api/api-types.ts` (64 tests)                                                                                                          | Reviewed, committed                                                                                                                                                                                                                                                                                                              |
+| 10  | Task 4                 | Implement the priority score                                                                                                                                                                                                                           | `packages/shared/src/priority/priority.ts` (41 tests); a misleading test caught and replaced                                                                                                                | Reviewed, committed                                                                                                                                                                                                                                                                                                              |
+| 11  | Task 5                 | Implement the API foundation                                                                                                                                                                                                                           | `app.ts`, `shared/{config,clock}.ts`, `shared/errors/`, `shared/http/`                                                                                                                                      | Reviewed, committed                                                                                                                                                                                                                                                                                                              |
+| 12  | Task 6                 | Implement persistence                                                                                                                                                                                                                                  | `shared/db/` (connection, migrator, migration 001), `modules/orders/{order.repository,sqlite-order.repository,priority-sql,order.mapper}.ts`; `IS` schema fix                                               | Reviewed, committed                                                                                                                                                                                                                                                                                                              |
+| 13  | Task 7                 | Implement the order service                                                                                                                                                                                                                            | `modules/orders/order.service.ts` and an in-memory fake repository for tests                                                                                                                                | Reviewed, committed                                                                                                                                                                                                                                                                                                              |
+| 14  | Tasks 8–10             | Implement auth, the order endpoints and the seed/server as one reviewable batch                                                                                                                                                                        | `modules/auth/**`, `order.{controller,routes}.ts`, `container.ts`, `server.ts`, `shared/db/{seed,seed-data}.ts`, migration 002; `.env` `#` bug fixed                                                        | Batched for one review; committed                                                                                                                                                                                                                                                                                                |
+| 15  | Theme                  | Apply SuDu AI's brand theme (palette, typography, hover states) from the live site                                                                                                                                                                     | Design-doc section with the extracted tokens and the brand pairings that fail contrast                                                                                                                      | Set the brand direction; approved the accessible pairings                                                                                                                                                                                                                                                                        |
+| 16  | Task 11                | Swap to SuDu's fonts and implement the web foundation                                                                                                                                                                                                  | `apps/web/src/styles/`, `api/`, `stores/auth.store.ts`, `router/`, `views/LoginView.vue`, layout and common components                                                                                      | Approved the font change; reviewed, committed                                                                                                                                                                                                                                                                                    |
+| 17  | Tasks 12–15            | Implement the dashboard as one reviewable batch                                                                                                                                                                                                        | `stores/orders.store.ts`, `composables/`, `components/orders/**`, `components/common/**`, `views/DashboardView.vue`                                                                                         | Reviewed, committed                                                                                                                                                                                                                                                                                                              |
+| 18  | Tasks 16–18            | Run end-to-end verification and the final audit; deploy (web on Vercel, API on a separate host)                                                                                                                                                        | Fixes in `http.ts`, `PriorityBadge.vue`, `OrderStatusActions.vue`, `DashboardView.vue`, a favicon; `Dockerfile`, `.dockerignore`, `vercel.json`, seed `--if-empty` mode                                     | Chose the hosting split                                                                                                                                                                                                                                                                                                          |
+| 19  | Deployment             | Deploy the API; polish the UI further                                                                                                                                                                                                                  | Railway refused (trial expired); `render.yaml` Blueprint for Render                                                                                                                                         | Chose Render's free tier over a paid plan or extra rework                                                                                                                                                                                                                                                                        |
+| 20  | Documentation          | Draft the README from the project's records                                                                                                                                                                                                            | `README.md` first draft from `DECISIONS.md`, the design doc and the AI log, then shortened to file-level summaries                                                                                          | Checked everything finally so that it meets Sudu AI's requirements and committed.                                                                                                                                                                                                                                                |
+| 21  | UI polish              | Install the open-source UI/UX Pro Max skill, polish the UI against it, and list the demo logins on the sign-in screen for evaluators                                                                                                                   | Skill reviewed before install; UI audited against its checklist; `config/demo-accounts.ts`, `components/auth/DemoAccounts.vue`, `LoginView.vue` (10 new tests); Vercel variables set and live site verified | Kept the SuDu brand over the skill's generic palette; fixed the Render passwords myself                                                                                                                                                                                                                                          |
+
+<details>
+<summary><b>Prompt #0 (ChatGPT), exact wording</b></summary>
+
+```text
+I have received a full-stack engineering pre-task as part of a job application process for a company called SuDu AI. I want you to help me translate the assessment into a comprehensive, structured implementation plan that I can execute using Claude Code.
+
+I have an understanding of full-stack development, the relevant technology stack, software architecture, and prompt engineering. I already have a clear direction for how I want to approach this project, and I want to establish a disciplined implementation workflow that prioritises clean architecture, maintainability, correctness, and engineering best practices.
+
+My objective is to deliver a professional, production-minded assessment that demonstrates strong full-stack engineering capabilities, sound technical judgment, and an understanding of the business problem. I also want to maintain control over the implementation process, reviewing and understanding the decisions made at every stage rather than accepting large amounts of generated code without verification.
+
+**Your role**
+
+Act as a senior full-stack engineer, software architect, and technical reviewer working alongside me.
+
+I will establish the overall technical direction and implementation requirements. Your responsibility is to translate those requirements into a detailed engineering roadmap and actionable Claude Code prompts, identify potential technical issues, and help ensure that the implementation follows the intended architecture.
+
+Do not unnecessarily change established technical decisions or introduce alternative technologies simply for the sake of sophistication. Where you believe an alternative would provide a meaningful advantage, explain the trade-offs and let me make the decision.
+
+**Project context**
+
+The assessment requires me to build a Production Order Dashboard for SuDu AI's AI-driven ERP and MES platform.
+
+The application must allow manufacturing managers to:
+- View production orders.
+- Create new production orders.
+- Update the status of existing production orders.
+
+The intended technology stack and architectural direction are:
+
+- Frontend: Vue 3 with Vite.
+- Language: JavaScript.
+- State management: Pinia.
+- Backend: Node.js with Express.
+- Database: SQLite.
+- API architecture: RESTful endpoints.
+- Validation: A suitable lightweight validation library.
+- Testing: Vitest and Supertest where appropriate.
+- Styling: Custom CSS with a consistent, professional design system.
+
+I want to use a modular-monolith architecture with clear separation between frontend and backend responsibilities. Within the backend, keep routing, controllers, business logic, validation, and database access appropriately separated.
+
+The frontend should use reusable Vue components, centralised state management, and a dedicated API service layer.
+
+The implementation should remain straightforward and appropriately scoped for the assessment. Avoid unnecessary abstractions, dependencies, and premature distributed-system architecture.
+
+I will provide the complete original assessment below. Treat it as the primary source of truth. Do not overlook mandatory requirements or mistakenly turn optional requirements into mandatory ones.
+
+[PASTE THE COMPLETE SUDU AI ASSESSMENT HERE]
+
+**What I want you to produce**
+
+I want a complete, staged implementation plan consisting of detailed prompts that I can give to Claude Code sequentially.
+
+### 1. Requirements analysis
+
+Thoroughly analyse the assessment and translate it into an actionable engineering checklist.
+
+Separate:
+- Mandatory functional requirements.
+- Frontend requirements.
+- Backend requirements.
+- Database requirements.
+- Testing requirements.
+- Architecture and scalability expectations.
+- Documentation requirements.
+- AI usage documentation requirements.
+- Optional bonus features.
+- Final submission requirements.
+
+Identify ambiguities, potential edge cases, and implementation considerations.
+
+Preserve the original assessment's scope and distinguish between what is explicitly required and what is an engineering improvement worth incorporating.
+
+### 2. Architecture and technology decisions
+
+Use the technology stack and architectural direction I have established above.
+
+Define how the different parts of the application should interact, including:
+
+- Vue 3 application structure.
+- Pinia store responsibilities.
+- Frontend API service layer.
+- Express application structure.
+- REST API design.
+- Backend validation.
+- Business logic separation.
+- SQLite database integration.
+- Error-handling strategy.
+- Testing architecture.
+
+Explain important architectural decisions and trade-offs, but do not turn the project into an unnecessarily complex enterprise system.
+
+The architecture should be maintainable, extensible, and appropriate for an ERP feature that could eventually become part of a larger platform.
+
+### 3. Project structure
+
+Define a professional directory structure for the complete project.
+
+Ensure appropriate separation of responsibilities across:
+- Frontend components.
+- State management.
+- API services.
+- Styling and assets.
+- Backend routes.
+- Controllers.
+- Services.
+- Repositories.
+- Validation.
+- Database configuration.
+- Middleware.
+- Tests.
+- Documentation.
+
+Keep the structure consistent with the selected stack and avoid unnecessary layers.
+
+### 4. Sequential Claude Code implementation prompts
+
+This is the most important part of the deliverable.
+
+Create a series of detailed, self-contained prompts that I can copy and paste into Claude Code one at a time.
+
+The implementation should follow a logical engineering sequence, with each stage building on the previous stage.
+
+Each prompt must include:
+
+1. **Context:** What has already been established and what the current stage is responsible for.
+2. **Objectives:** The specific outcome expected from the stage.
+3. **Implementation tasks:** Detailed instructions covering what needs to be developed.
+4. **Architecture constraints:** How the implementation should fit into the established project structure.
+5. **Engineering standards:** Coding conventions, validation, error handling, and maintainability expectations.
+6. **Edge cases:** Important scenarios that should be considered.
+7. **Scope restrictions:** What must not be implemented during the current stage.
+8. **Verification:** How Claude Code should test and validate its implementation.
+9. **Reporting:** What files were created or modified, what commands were executed, and the actual results.
+10. **Review checkpoint:** A requirement to stop and wait for my approval before proceeding.
+
+Structure the stages in a logical dependency order. My proposed sequence is:
+
+1. Requirements analysis, project initialization, and architecture.
+2. Backend foundation and database design.
+3. REST API implementation.
+4. Backend unit and integration testing.
+5. Vue 3 frontend and dashboard implementation.
+6. Frontend/backend integration and end-to-end verification.
+7. Accessibility, responsive design, and production-quality review.
+8. README, architecture documentation, scalability discussion, and AI Usage Log.
+9. Final assessment audit and submission readiness.
+
+You can adjust the sequence if there is a concrete engineering reason to do so, but explain any changes.
+
+Optional features should be evaluated separately and should not interfere with completing the mandatory requirements.
+
+### 5. Global Claude Code project instructions
+
+Before generating the individual implementation prompts, create a comprehensive set of global project instructions that I can provide to Claude Code at the beginning of the project.
+
+These instructions should establish:
+
+- The original assessment as the source of truth.
+- The selected technology stack.
+- The agreed architecture.
+- Project-wide engineering standards.
+- Coding conventions.
+- Separation of concerns.
+- Input validation requirements.
+- Error-handling expectations.
+- Testing requirements.
+- Database practices.
+- Documentation standards.
+- AI usage transparency.
+- The staged, approval-based implementation workflow.
+
+These global instructions should also establish Claude Code's responsibility to inspect existing files before making changes, preserve working implementations, and avoid unnecessary rewrites.
+
+The individual stage prompts should build upon these instructions rather than repeatedly redefining the entire project.
+
+### 6. Engineering quality expectations
+
+The implementation plan must enforce the following standards throughout the project:
+
+- Clean, modular, maintainable code.
+- Appropriate application of DRY and SOLID principles.
+- Clear separation of concerns.
+- Consistent naming conventions.
+- Backend-side validation.
+- Parameterized database queries.
+- Consistent API response structures.
+- Appropriate HTTP status codes.
+- Centralised error handling.
+- Meaningful automated tests.
+- Isolated test databases.
+- Responsive and accessible UI.
+- Proper loading, empty, success, and error states.
+- Environment-based configuration.
+- Security-conscious development.
+- Practical scalability considerations.
+
+Avoid:
+- Premature optimization.
+- Unnecessary dependencies.
+- Overengineering.
+- Excessive abstractions.
+- Unnecessary microservices.
+- Superficial tests.
+- Hardcoded data presented as real API integration.
+- Placeholder implementations.
+- Unverified claims about functionality.
+- Rewriting working code without a clear reason.
+
+### 7. Documentation and AI usage
+
+The final repository must contain a professional README covering:
+
+- Project overview.
+- Technology stack.
+- Setup and installation.
+- Environment configuration.
+- Database initialization.
+- Running the frontend and backend.
+- Testing instructions.
+- Architecture overview.
+- Technical decisions.
+- Scalability considerations.
+- Assumptions and limitations.
+- Future improvements.
+- Business alignment with SuDu AI's automation objectives.
+
+The AI Usage Log is particularly important because the assessment explicitly requires actual AI prompts, relevant outputs, and explanations of how generated material was incorporated or modified.
+
+Establish an AI documentation workflow from the beginning.
+
+Maintain an `AI_USAGE_LOG.md` file and ensure that actual prompts and outputs are recorded accurately. Do not fabricate interactions, outputs, or personal contributions.
+
+Let me know when I should capture a prompt and its corresponding output for the final documentation.
+
+### 8. Final assessment readiness
+
+The final implementation stage should perform a rigorous review against every original assessment requirement.
+
+The audit should cover:
+
+- Functional completeness.
+- API behaviour.
+- Database persistence.
+- Input validation.
+- Frontend/backend integration.
+- Automated testing.
+- Production builds.
+- Error handling.
+- Basic security practices.
+- Accessibility.
+- Responsive behaviour.
+- Documentation.
+- Repository cleanliness.
+- Submission readiness.
+
+Use evidence-based completion statuses rather than assuming something works because the corresponding code exists.
+
+Identify missing requirements, partially implemented functionality, unverified behaviour, and remaining risks.
+
+Do not introduce optional features until the mandatory requirements have been implemented and verified.
+
+**How I want the final response structured**
+
+Produce the deliverable in the following order:
+
+1. Recommended implementation approach.
+2. Comprehensive requirements analysis.
+3. Technology stack and architectural decisions.
+4. Proposed project directory structure.
+5. Global Claude Code project instructions.
+6. Sequentially numbered Claude Code implementation prompts.
+7. Optional bonus-feature evaluation strategy.
+8. Execution notes and manual review checkpoints.
+
+Make every implementation prompt sufficiently detailed to be copied directly into Claude Code.
+
+Maintain consistency across all prompts, particularly regarding the architecture, naming conventions, technology choices, and implementation boundaries.
+
+The final plan should reflect a deliberate engineering approach, with clear technical direction and controlled execution.
+
+I want to build a robust, well-structured application that satisfies the assessment, demonstrates strong engineering judgment, and gives me the ability to confidently explain the implementation and its architectural decisions during a technical interview.
+
+Do not implement the application yourself. Your deliverable is the complete engineering plan, global project instructions, and sequential Claude Code prompts.
+```
+
+</details>
